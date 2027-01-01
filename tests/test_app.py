@@ -135,23 +135,81 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(report.status_code, 200)
         self.assertEqual(len(report.json()["recent_activity"]), 2)
 
-    def test_quiz_is_available_without_ai_configuration(self):
+    def test_quiz_runs_five_distinct_questions_without_ai_configuration(self):
         profile = self.create_profile()
-        response = self.client.post("/api/quiz", json={
-            "id": profile["id"],
-            "skill": "python",
-        })
-        self.assertEqual(response.status_code, 200, response.text)
-        quiz = response.json()
-        self.assertEqual(len(quiz["options"]), 4)
+        with patch.object(main.agent, "ask", return_value=None):
+            response = self.client.post("/api/quiz", json={
+                "id": profile["id"],
+                "skill": "python",
+            })
+            self.assertEqual(response.status_code, 200, response.text)
+            quiz = response.json()
+            self.assertEqual(quiz["total_questions"], 5)
+            self.assertEqual(len(quiz["options"]), 4)
 
-        answer = self.client.post("/api/quiz", json={
-            "id": profile["id"],
-            "skill": "python",
-            "choice": 0,
+            questions = [quiz["question"]]
+            for index in range(5):
+                answer = self.client.post("/api/quiz", json={
+                    "id": profile["id"],
+                    "skill": "python",
+                    "choice": 0,
+                    "question_index": index,
+                })
+                self.assertEqual(answer.status_code, 200, answer.text)
+                result = answer.json()
+                if index < 4:
+                    self.assertFalse(result["quiz_complete"])
+                    self.assertEqual(result["question_index"], index + 1)
+                    self.assertEqual(
+                        next(skill["status"] for skill in result["skills"] if skill["id"] == "python"),
+                        "claimed",
+                    )
+                    questions.append(result["question"])
+                else:
+                    self.assertTrue(result["quiz_complete"])
+                    self.assertTrue(result["passed"])
+                    self.assertEqual(result["score"], 5)
+                    self.assertEqual(
+                        next(skill["status"] for skill in result["skills"] if skill["id"] == "python"),
+                        "demonstrated",
+                    )
+
+        self.assertEqual(len(set(questions)), 5)
+
+    def test_quiz_accepts_five_valid_ai_generated_questions(self):
+        profile = self.create_profile()
+        generated = json.dumps({
+            "questions": [{
+                "question": f"Question {index + 1}",
+                "options": ["Correct", "Wrong one", "Wrong two", "Wrong three"],
+                "answer": 0,
+            } for index in range(5)],
         })
-        self.assertEqual(answer.status_code, 200, answer.text)
-        self.assertTrue(answer.json()["passed"])
+        with patch.object(main.agent, "ask", return_value=generated) as ask:
+            response = self.client.post("/api/quiz", json={
+                "id": profile["id"],
+                "skill": "python",
+            })
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["total_questions"], 5)
+        self.assertEqual(response.json()["question"], "Question 1")
+        self.assertIn("exactly 5", ask.call_args.args[0])
+
+    def test_quiz_rejects_an_answer_for_a_stale_question(self):
+        profile = self.create_profile()
+        with patch.object(main.agent, "ask", return_value=None):
+            self.client.post("/api/quiz", json={
+                "id": profile["id"],
+                "skill": "python",
+            })
+            response = self.client.post("/api/quiz", json={
+                "id": profile["id"],
+                "skill": "python",
+                "choice": 0,
+                "question_index": 1,
+            })
+        self.assertEqual(response.status_code, 409)
 
     def test_sql_challenge_updates_demonstrated_skill(self):
         profile = self.create_profile()
