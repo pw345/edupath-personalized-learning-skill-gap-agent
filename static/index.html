@@ -44,7 +44,7 @@ main{width:min(1120px,100%);margin:0 auto;padding:36px 24px 70px}.eyebrow{text-t
  </div>
  <div class="two-col">
   <section class="card"><h2>SQL skill check</h2><p class="help" style="margin:4px 0 14px">Run a safe, read-only query against a sample dataset.</p><label class="field">Challenge<select id="pick"></select></label><div class="challenge-box"><strong id="question"></strong></div><details><summary>Sample database setup</summary><pre id="setup" class="sql-setup"></pre></details><label class="field" for="query">Your SQL query</label><textarea id="query" rows="5" spellcheck="false" placeholder="SELECT ..."></textarea><button id="check">Check query</button><p id="feedback" class="status" role="status"></p></section>
-  <section class="card"><h2>Practice quiz</h2><p class="help" style="margin:4px 0 14px">Quick knowledge checks adapt to your chosen skill.</p><label class="field">Skill<select id="qskill"></select></label><button id="qgo">Create a question</button><div id="quizArea" hidden><div class="challenge-box"><strong id="qq"></strong></div><div id="opts" class="quiz-options"></div></div><p id="qf" class="status" role="status"></p></section>
+  <section class="card"><h2>Practice quiz</h2><p class="help" style="margin:4px 0 14px">Five questions adapt to your selected skill.</p><label class="field">Skill<select id="qskill"></select></label><button id="qgo">Create a 5-question quiz</button><div id="quizArea" hidden><p id="qprogress" class="help" aria-live="polite"></p><div class="challenge-box"><strong id="qq"></strong></div><div id="opts" class="quiz-options"></div></div><p id="qf" class="status" role="status"></p></section>
  </div>
  <div class="two-col">
   <section class="card"><h2>Your AI learning coach</h2><p class="help" style="margin:4px 0 14px">Get a next-step recommendation from your progress and goal.</p><button id="coach">Review my progress</button><p id="advice" class="status" style="white-space:pre-wrap;margin:14px 0 0"></p></section>
@@ -106,7 +106,51 @@ async function loadReport(){
 $('start').onsubmit=async event=>{event.preventDefault();const button=event.submitter;setBusy(button,true,'Building your path…');try{render(await api('/api/start',new FormData(event.currentTarget)));await loadReport()}catch{}finally{setBusy(button,false)}};
 $('pick').onchange=()=>{$('query').value='';$('feedback').textContent='';showChallenge()};
 $('check').onclick=async()=>{if(!$('query').value.trim()){$('feedback').textContent='Enter a query to check.';return}const button=$('check');setBusy(button,true,'Checking…');try{const data=await api('/api/check',{id:state.id,skill:$('pick').value,query:$('query').value});render(data);$('feedback').textContent=data.feedback;await loadReport()}catch{}finally{setBusy(button,false)}};
-$('qgo').onclick=async()=>{const button=$('qgo');setBusy(button,true,'Creating…');$('qf').textContent='';$('opts').replaceChildren();$('quizArea').hidden=false;$('qq').textContent='Thinking…';try{const quiz=await api('/api/quiz',{id:state.id,skill:$('qskill').value});$('qq').textContent=quiz.question;(quiz.options||[]).forEach((option,index)=>{const answer=el('button',option,'quiz-option');answer.type='button';answer.onclick=async()=>{const skill=$('qskill').value;[...$('opts').children].forEach(item=>item.disabled=true);try{const result=await api('/api/quiz',{id:state.id,skill,choice:index});render(result);$('qskill').value=skill;$('qf').textContent=result.feedback;await loadReport()}catch{[...$('opts').children].forEach(item=>item.disabled=false)}};$('opts').append(answer)})}catch{$('quizArea').hidden=true}finally{setBusy(button,false)}};
+function renderQuizQuestion(quiz){
+ $('quizArea').hidden=false;
+ $('qprogress').textContent=`Question ${quiz.question_index+1} of ${quiz.total_questions} · Score ${quiz.score}`;
+ $('qq').textContent=quiz.question;
+ $('opts').replaceChildren(...quiz.options.map((option,index)=>{
+  const answer=el('button',option,'quiz-option');answer.type='button';
+  answer.onclick=async()=>{
+   [...$('opts').children].forEach(item=>item.disabled=true);
+   const skill=$('qskill').value;
+   try{
+    const result=await api('/api/quiz',{id:state.id,skill,choice:index,question_index:quiz.question_index});
+    render(result);$('qskill').value=skill;$('qf').textContent=result.feedback;
+    if(result.quiz_complete){
+     $('qprogress').textContent=`Final score: ${result.score}/${result.total_questions}`;
+     $('opts').replaceChildren();$('qskill').disabled=false;
+     $('qgo').disabled=false;$('qgo').textContent='Try another quiz';
+     await loadReport()
+    }else{
+     renderQuizQuestion(result)
+    }
+   }catch{
+    $('qf').textContent='Could not continue this quiz. Start a new quiz to try again.';
+    $('qskill').disabled=false;$('qgo').disabled=false;$('opts').replaceChildren()
+   }
+  };
+  return answer
+ }));
+}
+$('qskill').onchange=()=>{
+ $('quizArea').hidden=true;$('qf').textContent='';$('qgo').textContent='Create a 5-question quiz'
+};
+$('qgo').onclick=async()=>{
+ const button=$('qgo');setBusy(button,true,'Generating quiz…');
+ $('qskill').disabled=true;$('qf').textContent='';$('quizArea').hidden=false;
+ $('qprogress').textContent='Preparing five questions…';$('opts').replaceChildren();
+ let started=false;
+ try{
+  const quiz=await api('/api/quiz',{id:state.id,skill:$('qskill').value});
+  renderQuizQuestion(quiz);started=true
+ }catch{
+  $('quizArea').hidden=true;$('qskill').disabled=false
+ }finally{
+  setBusy(button,false);if(started)button.disabled=true
+ }
+};
 $('coach').onclick=async()=>{const button=$('coach');setBusy(button,true,'Reviewing…');$('advice').textContent='';try{$('advice').textContent=(await api('/api/coach/'+encodeURIComponent(state.id))).reply}catch{}finally{setBusy(button,false)}};
 $('send').onclick=async()=>{const question=$('ask').value.trim();if(!question)return;const button=$('send');setBusy(button,true,'Thinking…');$('reply').textContent='';try{$('reply').textContent=(await api('/api/ask',{id:state.id,text:question})).reply}catch{}finally{setBusy(button,false)}};
 $('ask').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();$('send').click()}};
