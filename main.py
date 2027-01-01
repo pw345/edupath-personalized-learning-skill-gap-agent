@@ -225,6 +225,9 @@ class Quiz(BaseModel):
     id: str
     skill: str
     choice: int | None = Field(default=None, ge=0, le=3)
+    question_index: int | None = Field(default=None, ge=0, le=4)
+
+QUIZ_QUESTION_COUNT = 5
 
 QUIZ_FALLBACKS = {
     "python": ("What does a Python list store?", ["Ordered, changeable values", "Only database tables", "Only numbers", "HTML pages"], 0),
@@ -258,6 +261,102 @@ QUIZ_FALLBACKS = {
     "data_engineering": ("What does an idempotent data pipeline do?", ["Repeated runs produce the same intended result", "Every run duplicates all records", "It works only when run once", "It removes data validation"], 0),
 }
 
+def fallback_quiz_questions(skill):
+    name = SKILLS[skill][0]
+    question, options, answer = QUIZ_FALLBACKS.get(
+        skill,
+        (f"Choose the best next step for improving {name}.",
+         ["Build a small practical example", "Memorize definitions only", "Skip the basics", "Avoid practice"],
+         0),
+    )
+    return [
+        {"question": question, "options": options, "answer": answer},
+        {
+            "question": f"Which activity best demonstrates {name} in practice?",
+            "options": [
+                f"Apply {name} in a small project and explain the result",
+                "Memorize terms without using them",
+                "Copy a solution without checking it",
+                "Skip feedback and testing",
+            ],
+            "answer": 0,
+        },
+        {
+            "question": f"Before trusting a result produced with {name}, what should you do?",
+            "options": [
+                "Check assumptions and verify it with a focused example",
+                "Assume the first result is always correct",
+                "Ignore unexpected output",
+                "Remove validation to save time",
+            ],
+            "answer": 0,
+        },
+        {
+            "question": f"How can you build on the basics of {name}?",
+            "options": [
+                "Apply it to a more realistic task and review the outcome",
+                "Repeat only the easiest example",
+                "Avoid using it in a project",
+                "Skip reviewing mistakes",
+            ],
+            "answer": 0,
+        },
+        {
+            "question": f"What is useful evidence of progress in {name}?",
+            "options": [
+                "A working example and a clear explanation of your choices",
+                "A list of terms without examples",
+                "An unfinished task with no review",
+                "A copied answer with no understanding",
+            ],
+            "answer": 0,
+        },
+    ]
+
+def quiz_questions(skill, role, experience):
+    fallback = fallback_quiz_questions(skill)
+    prompt = (
+        f"Create exactly {QUIZ_QUESTION_COUNT} distinct multiple-choice questions for learning "
+        f"{SKILLS[skill][0]} for a {role} with experience level {experience or 'not specified'}. "
+        "Return strict JSON with one key, questions, containing objects with question, options "
+        "(exactly 4 strings), and answer (zero-based integer). Keep the questions specific to the skill."
+    )
+    generated = agent.ask(prompt)
+    if not generated:
+        return fallback
+    try:
+        candidate = json.loads(generated.strip().removeprefix("```json").removesuffix("```").strip())
+        questions = candidate.get("questions")
+        if not isinstance(questions, list) or len(questions) != QUIZ_QUESTION_COUNT:
+            return fallback
+        valid = []
+        seen = set()
+        for item in questions:
+            if not isinstance(item, dict):
+                return fallback
+            question = item.get("question")
+            options = item.get("options")
+            answer = item.get("answer")
+            if (not isinstance(question, str) or not question.strip()
+                    or not isinstance(options, list) or len(options) != 4
+                    or any(not isinstance(option, str) or not option.strip() for option in options)
+                    or len({option.strip().casefold() for option in options}) != 4
+                    or isinstance(answer, bool) or not isinstance(answer, int)
+                    or not 0 <= answer < 4):
+                return fallback
+            normalized_question = question.strip().casefold()
+            if normalized_question in seen:
+                return fallback
+            seen.add(normalized_question)
+            valid.append({
+                "question": question.strip(),
+                "options": [option.strip() for option in options],
+                "answer": answer,
+            })
+        return valid
+    except (json.JSONDecodeError, AttributeError):
+        return fallback
+
 @app.post("/api/quiz")
 def quiz(q: Quiz):
     if q.skill not in SKILLS:
@@ -268,9 +367,35 @@ def quiz(q: Quiz):
 
     if q.choice is not None:
         current = st.get("quiz")
-        if not current or current.get("skill") != q.skill:
-            raise HTTPException(400, "Create a quiz question first")
-        passed = q.choice == current["answer"]
+        if (not current or current.get("skill") != q.skill
+                or not isinstance(current.get("questions"), list)):
+            raise HTTPException(409, "Start a new quiz before answering")
+        if q.question_index != current.get("index"):
+            raise HTTPException(409, "This quiz question is no longer current. Start a new quiz.")
+        current_question = current["questions"][current["index"]]
+        correct = q.choice == current_question["answer"]
+        current["score"] += int(correct)
+        current["index"] += 1
+        total = len(current["questions"])
+        if current["index"] < total:
+            st["quiz"] = current
+            save(q.id, st)
+            next_question = current["questions"][current["index"]]
+            feedback = "Correct." if correct else (
+                f"Not quite. The answer is: {current_question['options'][current_question['answer']]}"
+            )
+            return {
+                **view(q.id, st),
+                "question": next_question["question"],
+                "options": next_question["options"],
+                "question_index": current["index"],
+                "total_questions": total,
+                "score": current["score"],
+                "quiz_complete": False,
+                "feedback": f"{feedback} Score: {current['score']}/{current['index']}.",
+            }
+
+        passed = current["score"] >= (total + 1) // 2
         old = make_plan(
             st["profile"], st["hours"], st.get("role", "Data Analyst"),
             set(st.get("completed_tasks", {})),
@@ -278,46 +403,33 @@ def quiz(q: Quiz):
         )
         record(st["profile"], q.skill, passed)
         st["old"] = old
-        st["note"] = f"You {'passed' if passed else 'did not pass'} {SKILLS[q.skill][0]}."
+        st["note"] = f"You {'passed' if passed else 'did not pass'} the {SKILLS[q.skill][0]} quiz."
         st.pop("quiz", None)
         save(q.id, st)
         return {
             **view(q.id, st),
+            "quiz_complete": True,
             "passed": passed,
-            "feedback": "Correct." if passed else f"Not quite. The answer is: {current['options'][current['answer']]}",
+            "score": current["score"],
+            "total_questions": total,
+            "feedback": (
+                f"You scored {current['score']}/{total} and "
+                f"{'passed' if passed else 'did not pass'} the quiz."
+            ),
         }
 
-    question, options, answer = QUIZ_FALLBACKS.get(
-        q.skill,
-        (f"Choose the best next step for improving {SKILLS[q.skill][0]}.",
-         ["Build a small practical example", "Memorize definitions only", "Skip the basics", "Avoid practice"],
-         0),
+    questions = quiz_questions(
+        q.skill, st.get("role", "Data Analyst"), st.get("experience", "")
     )
-    prompt = (
-        f"Create one multiple-choice quiz question for learning {SKILLS[q.skill][0]} "
-        f"for a {st.get('role', 'Data Analyst')} with experience level "
-        f"{st.get('experience') or 'not specified'}. Return strict JSON with keys question, options (4 strings), "
-        "and answer (zero-based index)."
-    )
-    generated = agent.ask(prompt)
-    if generated:
-        try:
-            candidate = json.loads(generated.strip().removeprefix("```json").removesuffix("```").strip())
-            if (isinstance(candidate.get("question"), str)
-                    and isinstance(candidate.get("options"), list)
-                    and len(candidate["options"]) == 4
-                    and all(isinstance(option, str) for option in candidate["options"])
-                    and isinstance(candidate.get("answer"), int)
-                    and 0 <= candidate["answer"] < 4):
-                question = candidate["question"]
-                options = candidate["options"]
-                answer = candidate["answer"]
-        except (json.JSONDecodeError, AttributeError):
-            pass
-
-    st["quiz"] = {"skill": q.skill, "answer": answer, "options": options}
+    st["quiz"] = {"skill": q.skill, "questions": questions, "index": 0, "score": 0}
     save(q.id, st)
-    return {"question": question, "options": options}
+    return {
+        "question": questions[0]["question"],
+        "options": questions[0]["options"],
+        "question_index": 0,
+        "total_questions": len(questions),
+        "score": 0,
+    }
 
 @app.get("/api/coach/{uid}")
 def coach(uid: str):

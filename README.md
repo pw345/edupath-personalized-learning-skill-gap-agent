@@ -16,7 +16,7 @@ Each role has its own skill map and learning plan. For example, the Java Develop
 - **Adaptive learning loop:** complete a learning activity to advance from a learning objective to a portfolio project; knowledge checks update skill status and reorder the plan.
 - **Portfolio-first tasks:** plan items include objectives, project ideas, learning resources, and time estimates.
 - **Progress you can share:** see acquired skills, practice, gaps, next steps, and recent activity; download a JSON report.
-- **AI is optional:** coaching, chat, and generated quiz questions use an OpenAI-compatible API when configured. Curated quizzes work without an API key.
+- **AI is optional:** coaching, chat, and five-question quizzes use an OpenAI-compatible API when configured. Curated five-question quizzes work without an API key.
 
 ## Run locally
 
@@ -44,7 +44,7 @@ The API key is read by the server, not sent to the browser. Without a key, AI-on
 
 1. Select a target role, study hours, experience, skills, and projects. Optionally upload a PDF resume (maximum 10 MB).
 2. Review your skill map. Resume/profile matches are marked **claimed** until demonstrated by practice.
-3. Use a SQL challenge or practice quiz to assess a skill. Results update the learning path.
+3. Use a SQL challenge or complete a five-question practice quiz to assess a skill. Your score updates the learning path.
 4. Complete a learning activity to unlock its portfolio-project stage. Completion is tracked separately from skill mastery.
 5. Ask the coach questions or download the progress report.
 
