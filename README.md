@@ -29,16 +29,16 @@ Open http://127.0.0.1:8000. In VS Code, choose **Python: EduPath** from the laun
 
 ## Optional AI configuration
 
-Create a `.env` file in this directory:
+Copy `.env.example` to `.env` in this directory, then set the values for your provider:
 
 ```env
 LLM_API_KEY=your-api-key
 LLM_MODEL=your-model-name
-# Optional for OpenAI-compatible providers:
+# Optional for OpenAI-compatible providers; omit for OpenAI:
 LLM_BASE_URL=https://your-provider.example/v1
 ```
 
-The API key is read by the server, not sent to the browser. Without a key, AI-only actions return a setup hint and quizzes use curated questions.
+Restart the server after editing `.env`. The key stays on the server and `.env` is git-ignored; never commit or share the key. Without a key, AI-only actions return a setup hint and quizzes use curated questions.
 
 ## Learner flow
 
