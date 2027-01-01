@@ -8,8 +8,8 @@ from fastapi.testclient import TestClient
 
 import main
 from agent import find_claims, find_evidence
-from data import ROLES
-from planner import make_plan, new_profile, record
+from data import PROJECTS, ROLES, SKILLS, STRETCH_PROJECTS
+from planner import make_plan, new_profile, record, required_skills
 
 
 class SkillDetectionTests(unittest.TestCase):
@@ -28,6 +28,23 @@ class LearningPlanTests(unittest.TestCase):
         self.assertIn("product_metrics", ROLES["Product Analyst"])
         self.assertIn("machine_learning", ROLES["Data Scientist"])
         self.assertNotIn("machine_learning", ROLES["Product Analyst"])
+
+    def test_java_developer_path_contains_the_requested_skillset(self):
+        names = {SKILLS[skill][0] for skill in required_skills("Java Developer")}
+        self.assertTrue({
+            "Data structures and algorithms",
+            "Object-oriented programming",
+            "SQL and database fundamentals",
+            "Frontend technologies (HTML, CSS, JavaScript)",
+            "Backend development",
+            "Java backend development",
+            "Spring Framework",
+        }.issubset(names))
+        self.assertNotIn("Excel", names)
+
+    def test_every_skill_has_starter_and_stretch_project_ideas(self):
+        self.assertEqual(set(SKILLS), set(PROJECTS))
+        self.assertEqual(set(SKILLS), set(STRETCH_PROJECTS))
 
     def test_plan_is_role_specific_and_advances_after_activity(self):
         profile = new_profile(set())
@@ -72,16 +89,25 @@ class ApiTests(unittest.TestCase):
         self.db_patch.stop()
         self.temp_dir.cleanup()
 
-    def create_profile(self):
+    def create_profile(self, role="Data Analyst"):
         response = self.client.post("/api/start", data={
             "name": "Test Learner",
             "goal": "Move into analytics",
-            "role": "Data Analyst",
+            "role": role,
             "hours": 6,
             "skills": "Excel and Python",
         })
         self.assertEqual(response.status_code, 200, response.text)
         return response.json()
+
+    def test_java_role_returns_only_its_relevant_skill_map(self):
+        profile = self.create_profile(role="Java Developer")
+        names = {skill["name"] for skill in profile["skills"]}
+        self.assertIn("Data structures and algorithms", names)
+        self.assertIn("Java backend development", names)
+        self.assertIn("Spring Framework", names)
+        self.assertNotIn("Product metrics", names)
+        self.assertTrue(all(task["skill"] in required_skills("Java Developer") for task in profile["plan"]))
 
     def test_activity_completion_updates_plan_and_report(self):
         profile = self.create_profile()
@@ -148,6 +174,10 @@ class ApiTests(unittest.TestCase):
             "role": "Astronaut",
         })
         self.assertEqual(response.status_code, 400)
+
+    def test_landing_page_offers_all_supported_roles(self):
+        html = (main.BASE_DIR / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertTrue(all(f"<option>{role}</option>" in html for role in ROLES))
 
     def test_restores_and_migrates_older_saved_profiles(self):
         legacy_profile = {
