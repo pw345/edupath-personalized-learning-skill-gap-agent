@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f7f2">
+<title>EduPath — your skills, your next step</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f2;--paper:#fff;--ink:#17231e;--muted:#68756f;--line:#dce3dd;--green:#176c50;--green-soft:#e4f2eb;--lime:#d8f36a;--amber:#9a5c08;--amber-soft:#fff2d6;--red:#a33b43;--red-soft:#fdebed;--shadow:0 12px 35px #18352a0c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{border:0;border-radius:9px;padding:11px 16px;background:var(--green);color:white;font-weight:700;cursor:pointer;transition:transform .15s,background .15s}button:hover{background:#10543d;transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}.secondary{background:var(--paper);color:var(--ink);border:1px solid var(--line)}.secondary:hover{background:#f0f4ef;color:var(--ink)}
+a{color:var(--green);font-weight:650}header{height:72px;border-bottom:1px solid var(--line);background:#f6f7f2eF;display:flex;align-items:center;position:sticky;top:0;z-index:3;backdrop-filter:blur(12px)}.bar{width:min(1120px,100%);padding:0 24px;margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:850;font-size:1.08rem;letter-spacing:-.04em;display:flex;align-items:center;gap:10px}.brand-mark{width:29px;height:29px;background:var(--lime);border-radius:9px;display:grid;place-items:center;color:var(--green);font-weight:900}.tagline{font-size:.84rem;color:var(--muted)}
+main{width:min(1120px,100%);margin:0 auto;padding:36px 24px 70px}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-weight:800;font-size:.73rem;color:var(--green)}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(2.4rem,6.6vw,4.7rem);line-height:1.01;letter-spacing:-.065em;max-width:700px;margin:12px 0 18px}h2{font-size:1.5rem;letter-spacing:-.04em;margin-bottom:4px}h3{font-size:1.08rem;letter-spacing:-.025em;margin-bottom:8px}.lede{font-size:1.1rem;color:var(--muted);max-width:570px}.landing{display:grid;grid-template-columns:1fr .85fr;gap:58px;align-items:center;min-height:calc(100vh - 180px)}.landing-copy{padding:20px 0}.highlight{background:var(--lime);padding:0 .12em}.value-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:27px}.pill{padding:7px 11px;background:var(--green-soft);color:var(--green);border-radius:999px;font-size:.84rem;font-weight:700}.panel,.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.panel{padding:26px}.card{padding:22px}.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.field{display:block;color:var(--muted);font-size:.87rem;font-weight:650}.field.full{grid-column:1/-1}input,textarea,select{width:100%;margin:6px 0 15px;border:1px solid var(--line);border-radius:9px;padding:11px 12px;background:#fcfdfb;color:var(--ink);outline:none}input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #176c501a}textarea{resize:vertical;min-height:82px}.help{font-size:.79rem;color:var(--muted);margin:-9px 0 14px}.wide{width:100%}
+.dashboard{display:grid;gap:20px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:18px 0 4px}.welcome h1{font-size:clamp(2rem,4vw,3rem);margin:6px 0}.welcome p{color:var(--muted);margin:0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric{padding:17px 19px;background:var(--paper);border:1px solid var(--line);border-radius:13px}.metric strong{display:block;font-size:1.7rem;letter-spacing:-.06em}.metric span{font-size:.82rem;color:var(--muted)}.section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:17px}.section-head p{margin:2px 0 0;color:var(--muted);font-size:.9rem}.skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.skill{padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff}.skill-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.skill strong{font-size:.93rem}.badge{display:inline-block;padding:3px 8px;border-radius:999px;text-transform:capitalize;font-size:.72rem;font-weight:750;background:#edf0ee;color:#4f5c55;white-space:nowrap}.badge.demonstrated{background:var(--green-soft);color:var(--green)}.badge.claimed,.badge.practise{background:var(--amber-soft);color:var(--amber)}.badge.struggling{background:var(--red-soft);color:var(--red)}.skill small{display:block;color:var(--muted);margin-top:8px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}.plan-list{display:grid;gap:10px}.plan-item{border:1px solid var(--line);border-radius:12px;padding:15px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}.plan-item.done{background:#f6faf7}.checkmark{width:25px;height:25px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--green);padding:0;font-size:.9rem;display:grid;place-items:center}.checkmark:hover{transform:none}.plan-item.done .checkmark{background:var(--green-soft);border-color:#b9ddc9}.plan-content{min-width:0}.plan-title{font-weight:750}.plan-meta{display:flex;gap:9px;flex-wrap:wrap;color:var(--muted);font-size:.78rem;margin:4px 0 9px}.objective{font-size:.88rem;color:#44524b;margin:0 0 8px}.project{font-size:.85rem;padding:10px 12px;border-radius:9px;background:#f4f7f3;margin:10px 0}.plan-links{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:.85rem}.empty{color:var(--muted);padding:18px;text-align:center}.form-row{display:grid;grid-template-columns:minmax(180px,.7fr) 1.3fr;gap:18px;align-items:start}.challenge-box{padding:14px;background:#f5f7f4;border-radius:11px;margin:12px 0}.challenge-box p:last-child{margin-bottom:0}.sql-setup{max-height:150px;overflow:auto;background:#202923;color:#e5f1e8;border-radius:9px;padding:14px;font-size:.8rem;white-space:pre-wrap}.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.quiz-option{text-align:left;background:#f4f7f3;color:var(--ink);border:1px solid var(--line)}.quiz-option:hover{background:var(--green-soft);color:var(--green)}.status{min-height:1.4em;font-size:.9rem;color:var(--green)}.error{padding:12px 15px;border-radius:10px;background:var(--red-soft);color:var(--red);font-weight:650}.chat-line{display:flex;gap:9px}.chat-line input{margin:0;flex:1}.report-data{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.report-data>div{background:#f5f7f4;padding:14px;border-radius:10px}.report-data strong{display:block;margin-bottom:5px}.report-data p{font-size:.87rem;color:var(--muted);margin:0}.footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px 0}.hidden,[hidden]{display:none!important}
+@media(max-width:760px){main{padding:28px 18px 48px}.bar{padding:0 18px}.tagline{display:none}.landing{grid-template-columns:1fr;gap:16px;min-height:auto;padding:35px 0}.landing-copy{padding:0}.landing h1{font-size:clamp(2.7rem,13vw,4rem)}.panel{padding:20px}.welcome{align-items:flex-start;flex-direction:column}.two-col{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:1.4rem}.skill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){main{padding-left:14px;padding-right:14px}.field-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.metrics{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:1/-1}.quiz-options,.report-data{grid-template-columns:1fr}.chat-line{flex-direction:column}.chat-line button{width:100%}.section-head{flex-direction:column}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span class="brand-mark">E</span>EduPath <span class="tagline">Adaptive learning, built around you</span></div><button id="reset" class="secondary" hidden>Start over</button></div></header>
+<main>
+<section id="landing" class="landing">
+ <div class="landing-copy"><div class="eyebrow">A learning path that learns with you</div><h1>Your next skill.<br><span class="highlight">Your next move.</span></h1><p class="lede">Turn your experience into a clear, practical plan. Prove what you know, focus on what you don't, and make progress you can show.</p><div class="value-row"><span class="pill">Evidence-aware skill map</span><span class="pill">Adaptive weekly plan</span><span class="pill">Built-in practice</span></div></div>
+ <section class="panel"><div class="eyebrow">Start your journey</div><h2 style="margin:5px 0 18px">Tell us where you're headed</h2><form id="start">
+  <div class="field-grid">
+   <label class="field">Your name<input name="name" required maxlength="80" autocomplete="name" placeholder="Alex Morgan"></label>
+   <label class="field">Target role<select name="role"><option>Data Analyst</option><option>Product Analyst</option><option>Business Analyst</option><option>Data Scientist</option></select></label>
+   <label class="field full">Career goal<input name="goal" maxlength="180" placeholder="Move into analytics at a product company"></label>
+   <label class="field">Hours per week<input name="hours" type="number" min="2" max="20" value="6"></label>
+   <label class="field">Experience level<select name="experience"><option value="">Choose one</option><option>Exploring</option><option>Beginner</option><option>Some experience</option><option>Experienced</option></select></label>
+   <label class="field full">Skills you already have<textarea name="skills" maxlength="5000" placeholder="SQL, Excel, Python..."></textarea></label>
+   <label class="field full">Projects or certificates<textarea name="projects" maxlength="5000" placeholder="Describe a project, course, or certificate you've completed"></textarea></label>
+   <label class="field full">Resume PDF (optional)<input name="resume" type="file" accept="application/pdf,.pdf"><span class="help">Up to 10 MB. Your file is used only to personalize this learning profile.</span></label>
+  </div><button class="wide" type="submit">Build my learning path →</button>
+ </form></section>
+</section>
+<section id="dashboard" class="dashboard" hidden>
+ <div class="welcome"><div><div class="eyebrow" id="roleLabel"></div><h1 id="hello"></h1><p id="goalText"></p></div><button id="reportDownload" class="secondary">Download progress report</button></div>
+ <div class="metrics"><div class="metric"><strong id="metricAcquired">0</strong><span>Skills demonstrated</span></div><div class="metric"><strong id="metricActivities">0</strong><span>Activities completed</span></div><div class="metric"><strong id="metricGaps">0</strong><span>Skills in your path</span></div></div>
+ <section class="card"><div class="section-head"><div><h2>Your skill map</h2><p>Claims are a starting point. Practice turns them into demonstrated skills.</p></div></div><div id="skills" class="skill-grid"></div></section>
+ <div class="two-col">
+  <section class="card"><div class="section-head"><div><h2>Your adaptive plan</h2><p>Short objectives, resources, and project ideas ordered for your target role.</p></div></div><p id="note" class="status"></p><div id="plan" class="plan-list"></div></section>
+  <section class="card"><div class="section-head"><div><h2>Progress snapshot</h2><p>See what changed and where to focus next.</p></div></div><div id="report" class="report-data"><div class="empty">Build your progress report to see a snapshot.</div></div></section>
+ </div>
+ <div class="two-col">
+  <section class="card"><h2>SQL skill check</h2><p class="help" style="margin:4px 0 14px">Run a safe, read-only query against a sample dataset.</p><label class="field">Challenge<select id="pick"></select></label><div class="challenge-box"><strong id="question"></strong></div><details><summary>Sample database setup</summary><pre id="setup" class="sql-setup"></pre></details><label class="field" for="query">Your SQL query</label><textarea id="query" rows="5" spellcheck="false" placeholder="SELECT ..."></textarea><button id="check">Check query</button><p id="feedback" class="status" role="status"></p></section>
+  <section class="card"><h2>Practice quiz</h2><p class="help" style="margin:4px 0 14px">Quick knowledge checks adapt to your chosen skill.</p><label class="field">Skill<select id="qskill"></select></label><button id="qgo">Create a question</button><div id="quizArea" hidden><div class="challenge-box"><strong id="qq"></strong></div><div id="opts" class="quiz-options"></div></div><p id="qf" class="status" role="status"></p></section>
+ </div>
+ <div class="two-col">
+  <section class="card"><h2>Your AI learning coach</h2><p class="help" style="margin:4px 0 14px">Get a next-step recommendation from your progress and goal.</p><button id="coach">Review my progress</button><p id="advice" class="status" style="white-space:pre-wrap;margin:14px 0 0"></p></section>
+  <section class="card"><h2>Ask about your journey</h2><p class="help" style="margin:4px 0 14px">Ask why a skill matters or how it connects to your goal.</p><div class="chat-line"><input id="ask" maxlength="1000" placeholder="What should I focus on this week?"><button id="send">Ask</button></div><p id="reply" class="status" role="status" style="margin:12px 0 0"></p></section>
+ </div>
+</section>
+<p id="error" class="error" role="alert" hidden></p>
+<div class="footer">EduPath · Learn with evidence. Grow with intention.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let state;
+const el=(tag,text,cls)=>{const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node};
+async function api(url,body){
+ $('error').hidden=true;$('error').textContent='';
+ const options=body?{method:'POST',body:body instanceof FormData?body:JSON.stringify(body),headers:body instanceof FormData?{}:{'Content-Type':'application/json'}}:{};
+ const response=await fetch(url,options);
+ if(!response.ok){const payload=await response.json().catch(()=>({}));const message=typeof payload.detail==='string'?payload.detail:'Something went wrong ('+response.status+').';$('error').textContent=message;$('error').hidden=false;const error=new Error(message);error.status=response.status;throw error}
+ return response.json()
+}
+function setBusy(button,busy,label){button.disabled=busy;if(busy){button.dataset.label=button.textContent;button.textContent=label||'Working…'}else if(button.dataset.label){button.textContent=button.dataset.label;delete button.dataset.label}}
+function renderPlan(rows){
+ const root=$('plan');root.replaceChildren();
+ if(!rows.length){root.append(el('p','No learning tasks remain for this path. Try another role or add a new goal.','empty'));return}
+ rows.forEach(task=>{
+  const item=el('article','','plan-item'+(task.completed?' done':''));
+  const toggle=el('button',task.completed?'✓':'○','checkmark');toggle.type='button';toggle.title=task.completed?'Completed':'Mark activity complete';toggle.setAttribute('aria-label',toggle.title);toggle.disabled=task.completed;
+  toggle.onclick=async()=>{try{render(await api('/api/activity',{id:state.id,task_id:task.id}));await loadReport()}catch{}};
+  const content=el('div','','plan-content');content.append(el('div',task.Task,'plan-title'));
+  const meta=el('div','','plan-meta');meta.append(el('span',`Week ${task.Week}`),el('span',`${task.Hours} h`),el('span',task.status));content.append(meta);
+  content.append(el('p',task.Objective,'objective'));
+  const project=el('div',`Project idea · ${task.Project}`,'project');content.append(project);
+  const links=el('div','','plan-links');const resource=el('a','Open learning resource ↗');resource.href=task.Resource;resource.target='_blank';resource.rel='noopener noreferrer';links.append(resource);content.append(links);
+  item.append(toggle,content);root.append(item)
+ })
+}
+function render(data){
+ state=data;localStorage.setItem('edupath',data.id);$('landing').hidden=true;$('dashboard').hidden=false;$('reset').hidden=false;
+ $('hello').textContent=`${data.name}'s learning path`;$('roleLabel').textContent=data.role||'Personalized learning journey';$('goalText').textContent=data.goal||'A practical plan built from your experience and progress.';
+ $('metricAcquired').textContent=data.progress.acquired;$('metricActivities').textContent=data.progress.completed_activities;$('metricGaps').textContent=data.progress.total;
+ $('skills').replaceChildren(...data.skills.map(skill=>{
+  const card=el('article','','skill');const top=el('div','','skill-top');top.append(el('strong',skill.name),el('span',skill.status,'badge '+skill.status));card.append(top);
+  const evidence=skill.evidence?`Resume/profile signal: ${skill.evidence}. Complete a practice task to verify it.`:skill.status==='demonstrated'?'Verified through a completed practice task.':'No evidence yet — start with the recommended activity.';
+  card.append(el('small',evidence));return card
+ }));
+ const challengeSkills=data.skills.filter(skill=>skill.question);const selected=$('pick').value;
+ $('pick').replaceChildren(...challengeSkills.map(skill=>new Option(skill.name,skill.id)));if(challengeSkills.some(skill=>skill.id===selected))$('pick').value=selected;showChallenge();
+ const quizSkills=data.skills.filter(skill=>!skill.question);const selectedQuiz=$('qskill').value;
+ $('qskill').replaceChildren(...quizSkills.map(skill=>new Option(skill.name,skill.id)));if(quizSkills.some(skill=>skill.id===selectedQuiz))$('qskill').value=selectedQuiz;
+ $('setup').textContent=data.setup.trim();$('note').textContent=data.note||'';renderPlan(data.plan)
+}
+function showChallenge(){const skill=state&&state.skills.find(item=>item.id===$('pick').value);$('question').textContent=skill?skill.question:''}
+async function loadReport(){
+ if(!state)return;
+ const report=await api('/api/report/'+encodeURIComponent(state.id));
+ const root=$('report');root.replaceChildren();
+ const sections=[['Acquired',report.acquired],['In progress',report.in_progress],['Remaining gaps',report.remaining_gaps],['Recommended next',report.next_steps],['Recent activity',report.recent_activity.map(item=>item.task)]];
+ sections.forEach(([title,items])=>{const box=el('div');box.append(el('strong',title));box.append(el('p',items.length?items.join(' · '):'Nothing to show yet.'));root.append(box)})
+}
+$('start').onsubmit=async event=>{event.preventDefault();const button=event.submitter;setBusy(button,true,'Building your path…');try{render(await api('/api/start',new FormData(event.currentTarget)));await loadReport()}catch{}finally{setBusy(button,false)}};
+$('pick').onchange=()=>{$('query').value='';$('feedback').textContent='';showChallenge()};
+$('check').onclick=async()=>{if(!$('query').value.trim()){$('feedback').textContent='Enter a query to check.';return}const button=$('check');setBusy(button,true,'Checking…');try{const data=await api('/api/check',{id:state.id,skill:$('pick').value,query:$('query').value});render(data);$('feedback').textContent=data.feedback;await loadReport()}catch{}finally{setBusy(button,false)}};
+$('qgo').onclick=async()=>{const button=$('qgo');setBusy(button,true,'Creating…');$('qf').textContent='';$('opts').replaceChildren();$('quizArea').hidden=false;$('qq').textContent='Thinking…';try{const quiz=await api('/api/quiz',{id:state.id,skill:$('qskill').value});$('qq').textContent=quiz.question;(quiz.options||[]).forEach((option,index)=>{const answer=el('button',option,'quiz-option');answer.type='button';answer.onclick=async()=>{const skill=$('qskill').value;[...$('opts').children].forEach(item=>item.disabled=true);try{const result=await api('/api/quiz',{id:state.id,skill,choice:index});render(result);$('qskill').value=skill;$('qf').textContent=result.feedback;await loadReport()}catch{[...$('opts').children].forEach(item=>item.disabled=false)}};$('opts').append(answer)})}catch{$('quizArea').hidden=true}finally{setBusy(button,false)}};
+$('coach').onclick=async()=>{const button=$('coach');setBusy(button,true,'Reviewing…');$('advice').textContent='';try{$('advice').textContent=(await api('/api/coach/'+encodeURIComponent(state.id))).reply}catch{}finally{setBusy(button,false)}};
+$('send').onclick=async()=>{const question=$('ask').value.trim();if(!question)return;const button=$('send');setBusy(button,true,'Thinking…');$('reply').textContent='';try{$('reply').textContent=(await api('/api/ask',{id:state.id,text:question})).reply}catch{}finally{setBusy(button,false)}};
+$('ask').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();$('send').click()}};
+$('reportDownload').onclick=async()=>{try{const report=await api('/api/report/'+encodeURIComponent(state.id));const file=new Blob([JSON.stringify(report,null,2)],{type:'application/json'});const link=document.createElement('a');link.href=URL.createObjectURL(file);link.download='edupath-progress-report.json';link.click();URL.revokeObjectURL(link.href)}catch{}};
+$('reset').onclick=()=>{localStorage.removeItem('edupath');location.reload()};
+const saved=localStorage.getItem('edupath');
+if(saved)api('/api/state/'+encodeURIComponent(saved)).then(async data=>{render(data);await loadReport()}).catch(error=>{if(error.status===404){localStorage.removeItem('edupath');$('error').hidden=true;$('error').textContent=''}});
+</script>
+</body>
+</html>
