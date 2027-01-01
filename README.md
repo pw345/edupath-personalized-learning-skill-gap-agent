@@ -1,6 +1,14 @@
 # EduPath
 
-EduPath is a responsive learning and skill-gap coach for people working toward an analytics role. It turns experience, skills, projects, and an optional resume into an evidence-aware skill map and a weekly, role-specific learning plan.
+EduPath is a responsive learning and skill-gap coach for people working toward an IT role. It turns experience, skills, projects, and an optional resume into an evidence-aware skill map and a weekly, role-specific learning plan.
+
+## Supported tracks
+
+- **Data and analytics:** Data Analyst, Product Analyst, Business Analyst, Data Scientist, and Data Engineer.
+- **Software development:** Software Engineer, Java Developer, Frontend Developer, Backend Developer, Full Stack Developer, and Python Developer.
+- **Cloud and quality:** DevOps Engineer and QA Automation Engineer.
+
+Each role has its own skill map and learning plan. For example, the Java Developer path covers Java, data structures and algorithms, object-oriented programming, SQL, frontend and backend technologies, Java backend development, Spring, Git, and testing.
 
 ## What makes it different
 
